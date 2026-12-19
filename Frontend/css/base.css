@@ -1,0 +1,315 @@
+
+/* =========================================
+   SKYROUTE DESIGN TOKENS, RESET & TYPOGRAPHY
+========================================= */
+
+/* 1. ROOT DESIGN VARIABLES */
+:root {
+    --bg: #f3f6fb;
+    --surface: #fff;
+    --surface-2: #f6f8fc;
+    --text: #0f1b2d;
+    --muted: #5b6b82;
+    --line: #e2e8f2;
+
+    --primary: #1459f0;
+    --primary-600: #0d47c9;
+    --primary-50: #eaf1ff;
+
+    --accent: #ff8a1f;
+    --accent-50: #fff2e3;
+
+    --ok: #128a55;
+    --ok-50: #e5f6ee;
+
+    --warn: #b86e00;
+    --warn-50: #fff3d9;
+
+    --bad: #d1362f;
+    --bad-50: #fdeceb;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+
+    --shadow:
+        0 1px 2px rgba(15, 27, 45, .06),
+        0 10px 28px rgba(15, 27, 45, .08);
+
+    --shadow-sm: 0 1px 2px rgba(15, 27, 45, .08);
+
+    --font:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        "Helvetica Neue",
+        Arial,
+        "Noto Sans",
+        sans-serif;
+}
+
+
+/* 2. DARK MODE */
+@media (prefers-color-scheme: dark) {
+
+    :root {
+        --bg: #0a1120;
+        --surface: #121b2f;
+        --surface-2: #182540;
+        --text: #e8eefc;
+        --muted: #9db0d0;
+        --line: #26365a;
+
+        --primary: #5b95ff;
+        --primary-600: #86adff;
+        --primary-50: #16294f;
+
+        --accent: #ffa24d;
+        --accent-50: #3a2a14;
+
+        --ok: #43d391;
+        --ok-50: #123325;
+
+        --warn: #ffc15a;
+        --warn-50: #3a2d10;
+
+        --bad: #ff7b73;
+        --bad-50: #3b1a1a;
+
+        --shadow:
+            0 1px 2px rgba(0, 0, 0, .4),
+            0 10px 28px rgba(0, 0, 0, .35);
+    }
+}
+
+
+/* 3. UNIVERSAL SELECTOR */
+* {
+    box-sizing: border-box;
+}
+
+
+/* 4. HTML STYLING */
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+
+/* 5. BODY STYLING */
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* 6. MAIN CONTENT */
+main {
+    flex: 1;
+}
+
+
+/* 7. HEADING STYLING */
+h1,
+h2,
+h3,
+h4 {
+    margin: 0 0 .5em;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+h1 {
+    font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+}
+
+h2 {
+    font-size: 1.35rem;
+}
+
+h3 {
+    font-size: 1.08rem;
+}
+
+h4 {
+    font-size: 1rem;
+}
+
+
+/* 8. PARAGRAPH STYLING */
+p {
+    margin: 0 0 .8em;
+}
+
+
+/* 9. LINK STYLING */
+a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+
+/* 10. IMAGE AND SVG STYLING */
+img,
+svg {
+    max-width: 100%;
+}
+
+
+/* 11. FORM ELEMENT STYLING */
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+
+/* 12. KEYBOARD FOCUS STYLING */
+:focus-visible {
+    outline: 3px solid
+        color-mix(in srgb, var(--primary) 45%, transparent);
+
+    outline-offset: 2px;
+}
+
+
+/* 13. HORIZONTAL LINE */
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1rem 0;
+}
+
+
+/* 14. ICON STYLING */
+.i {
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -.22em;
+    flex: none;
+}
+
+.i.lg {
+    width: 1.6em;
+    height: 1.6em;
+}
+
+.i.xl {
+    width: 2.4em;
+    height: 2.4em;
+}
+
+.rot90 {
+    transform: rotate(90deg);
+}
+
+
+/* 15. UTILITY CLASSES */
+.hide {
+    display: none !important;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.small {
+    font-size: .86rem;
+}
+
+.xs {
+    font-size: .78rem;
+}
+
+.bold {
+    font-weight: 700;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.right {
+    text-align: right;
+}
+
+.center {
+    text-align: center;
+}
+
+.mono {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+
+/* 16. MARGIN TOP CLASSES */
+.mt-1 {
+    margin-top: .5rem;
+}
+
+.mt-2 {
+    margin-top: 1rem;
+}
+
+.mt-3 {
+    margin-top: 1.5rem;
+}
+
+
+/* 17. MARGIN BOTTOM CLASSES */
+.mb-1 {
+    margin-bottom: .5rem;
+}
+
+.mb-2 {
+    margin-bottom: 1rem;
+}
+
+.mb-3 {
+    margin-bottom: 1.5rem;
+}
+
+
+/* 18. SCREEN READER SUPPORT */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+
+/* 19. REDUCED MOTION SUPPORT */
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

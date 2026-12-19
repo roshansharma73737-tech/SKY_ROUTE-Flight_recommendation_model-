@@ -1,0 +1,835 @@
+
+/* ==========================================
+   BUTTONS, FORMS, CARDS, CHIPS, TABS,
+   TABLES, MODAL, TOAST AND SKELETON
+========================================== */
+
+
+/* ==========================================
+   1. BUTTONS
+========================================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    background: var(--surface-2);
+    color: var(--text);
+    transition: transform .08s, box-shadow .15s, background .15s;
+    text-decoration: none !important;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    box-shadow: var(--shadow-sm);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+
+/* 2. BUTTON VARIANTS */
+
+.btn-primary {
+    background: linear-gradient(180deg, #2a6bff, var(--primary));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(20, 89, 240, .28);
+}
+
+.btn-primary:hover {
+    background: var(--primary-600);
+}
+
+.btn-accent {
+    background: linear-gradient(180deg, #ffa23d, var(--accent));
+    color: #1f1300;
+    box-shadow: 0 6px 16px rgba(255, 138, 31, .3);
+}
+
+.btn-outline {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--primary);
+}
+
+.btn-ghost:hover {
+    background: var(--primary-50);
+}
+
+.btn-danger {
+    background: var(--bad-50);
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 30%, transparent);
+}
+
+.btn-danger:hover {
+    background: var(--bad);
+    color: #fff;
+}
+
+
+/* 3. BUTTON SIZES */
+
+.btn-sm {
+    padding: 7px 12px;
+    font-size: .86rem;
+    border-radius: 10px;
+}
+
+.btn-lg {
+    padding: 14px 26px;
+    font-size: 1.05rem;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn[disabled] {
+    opacity: .55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+
+/* 4. LOADING BUTTON */
+
+.btn.loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.btn.loading::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, .5);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+.btn-outline.loading::after,
+.btn-ghost.loading::after {
+    border-color: var(--line);
+    border-top-color: var(--primary);
+}
+
+
+/* 5. ICON BUTTON */
+
+.icon-btn {
+    background: none;
+    border: 0;
+    padding: 6px;
+    border-radius: 8px;
+    color: var(--muted);
+}
+
+.icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+
+/* 6. SPIN ANIMATION */
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==========================================
+   7. FORM FIELDS
+========================================== */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.field > label,
+.label {
+    font-weight: 600;
+    font-size: .86rem;
+    color: var(--muted);
+}
+
+
+/* 8. INPUT, SELECT AND TEXTAREA */
+
+.input,
+.select,
+.textarea {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 11px 13px;
+    min-height: 44px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+
+/* 9. INPUT FOCUS */
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+
+/* 10. FORM ERROR */
+
+.field.has-error .input,
+.field.has-error .select {
+    border-color: var(--bad);
+}
+
+.error-text {
+    color: var(--bad);
+    font-size: .82rem;
+    min-height: 0;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+
+/* 11. INPUT WITH ICON */
+
+.input-icon {
+    position: relative;
+}
+
+.input-icon .i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+}
+
+.input-icon .input {
+    padding-left: 38px;
+}
+
+.input-icon .toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+
+/* 12. FORM GRID */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.form-grid .full {
+    grid-column: 1 / -1;
+}
+
+
+/* 13. RADIO BUTTON ROW */
+
+.radio-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.radio-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.radio-row input:checked + span {
+    color: var(--primary);
+}
+
+.radio-row label:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-50);
+}
+
+
+/* 14. PROGRESS METER */
+
+.meter {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.meter i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--bad);
+    transition: width .2s, background .2s;
+}
+
+
+/* ==========================================
+   15. CARDS
+========================================== */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-pad {
+    padding: 20px;
+}
+
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.card-head h3 {
+    margin: 0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+
+/* ==========================================
+   16. CHIPS AND BADGES
+========================================== */
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.chip-ok {
+    background: var(--ok-50);
+    color: var(--ok);
+    border-color: transparent;
+}
+
+.chip-warn {
+    background: var(--warn-50);
+    color: var(--warn);
+    border-color: transparent;
+}
+
+.chip-bad {
+    background: var(--bad-50);
+    color: var(--bad);
+    border-color: transparent;
+}
+
+.chip-info {
+    background: var(--primary-50);
+    color: var(--primary);
+    border-color: transparent;
+}
+
+.badge-reco {
+    background: linear-gradient(90deg, #ff8a1f, #ffb347);
+    color: #2a1700;
+    font-weight: 800;
+    border: 0;
+}
+
+
+/* ==========================================
+   17. ALERT MESSAGES
+========================================== */
+
+.alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: .92rem;
+    border: 1px solid transparent;
+}
+
+.alert-ok {
+    background: var(--ok-50);
+    color: var(--ok);
+}
+
+.alert-warn {
+    background: var(--warn-50);
+    color: var(--warn);
+}
+
+.alert-bad {
+    background: var(--bad-50);
+    color: var(--bad);
+}
+
+.alert-info {
+    background: var(--primary-50);
+    color: var(--primary);
+}
+
+.alert ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
+
+/* ==========================================
+   18. TABS
+========================================== */
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    margin-bottom: 18px;
+}
+
+.tab {
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    padding: 11px 16px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+.tab[aria-selected=true] {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+
+/* 19. SEGMENTED CONTROL */
+
+.segment {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+
+.segment button {
+    border: 0;
+    background: none;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.segment button[aria-pressed=true] {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* ==========================================
+   20. TABLES
+========================================== */
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+}
+
+.table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    text-align: left;
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background: var(--surface-2);
+}
+
+
+/* 21. TABLE PAGINATION */
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+
+/* ==========================================
+   22. SKELETON LOADING
+========================================== */
+
+.skeleton {
+    border-radius: 12px;
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0 50%;
+    }
+}
+
+.sk-card {
+    height: 132px;
+    margin-bottom: 14px;
+}
+
+.sk-line {
+    height: 14px;
+    margin: 8px 0;
+}
+
+
+/* ==========================================
+   23. EMPTY STATE
+========================================== */
+
+.empty {
+    text-align: center;
+    padding: 36px 16px;
+}
+
+.empty img {
+    width: 220px;
+    margin-bottom: 8px;
+}
+
+.empty h3 {
+    margin-bottom: 6px;
+}
+
+
+/* ==========================================
+   24. MODAL
+========================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 14, 28, .55);
+    backdrop-filter: blur(3px);
+    display: grid;
+    place-items: center;
+    z-index: 100;
+    padding: 16px;
+    animation: fade .15s;
+}
+
+.modal {
+    background: var(--surface);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow: auto;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+}
+
+.modal.wide {
+    max-width: 720px;
+}
+
+
+/* 25. MODAL HEADER */
+
+.modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.modal-head h3 {
+    margin: 0;
+}
+
+
+/* 26. MODAL BODY AND ACTIONS */
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 20px 20px;
+}
+
+
+/* 27. FADE ANIMATION */
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+
+/* ==========================================
+   28. TOAST NOTIFICATIONS
+========================================== */
+
+.toast-wrap {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 200;
+    max-width: calc(100vw - 32px);
+}
+
+.toast {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--text);
+    color: var(--surface);
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    font-weight: 600;
+    animation: slide .25s;
+}
+
+.toast.ok {
+    background: #0f7a4b;
+    color: #fff;
+}
+
+.toast.bad {
+    background: #b3261e;
+    color: #fff;
+}
+
+
+/* 29. SLIDE ANIMATION */
+
+@keyframes slide {
+    from {
+        transform: translateY(12px);
+        opacity: 0;
+    }
+}
+
+
+/* ==========================================
+   30. STEPPER
+========================================== */
+
+.stepper {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 22px;
+    overflow-x: auto;
+}
+
+.step {
+    flex: 1;
+    min-width: 92px;
+    text-align: center;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--muted);
+    padding-top: 12px;
+    border-top: 4px solid var(--line);
+    border-radius: 2px;
+}
+
+.step.done {
+    border-top-color: var(--ok);
+    color: var(--ok);
+}
+
+.step.active {
+    border-top-color: var(--primary);
+    color: var(--primary);
+}
+
+
+/* ==========================================
+   31. KEY-VALUE DETAILS
+========================================== */
+
+.kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+}
+
+.kv.total {
+    border-top: 1px dashed var(--line);
+    margin-top: 6px;
+    padding-top: 12px;
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.kv .v {
+    font-weight: 700;
+    text-align: right;
+}
+
+.discount .v {
+    color: var(--ok);
+}
+
+
+/* ==========================================
+   32. TIMER
+========================================== */
+
+.timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+    background: var(--primary-50);
+    padding: 6px 12px;
+    border-radius: 999px;
+}
+
+.timer.warn {
+    color: var(--bad);
+    background: var(--bad-50);
+}
+
+
+/* ==========================================
+   33. AIRLINE LOGO
+========================================== */
+
+.airline-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: .82rem;
+    flex: none;
+}
+
+
+/* ==========================================
+   34. LOADING SPINNER
+========================================== */
+
+.spinner {
+    width: 46px;
+    height: 46px;
+    border: 5px solid var(--line);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto;
+}

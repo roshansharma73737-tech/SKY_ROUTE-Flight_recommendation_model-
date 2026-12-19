@@ -1,0 +1,469 @@
+
+/* ==========================================
+   NAVBAR, CONTAINERS, HERO, FOOTER AND GRIDS
+========================================== */
+
+
+/* 1. CONTAINER */
+.container {
+    width: 100%;                  max-width: 1180px;
+    margin: 0 auto;               padding: 0 20px;
+}
+
+.page {
+    padding: 28px 0 56px;
+}
+
+.page-head {
+    margin-bottom: 22px;
+}
+
+.page-head p {
+    color: var(--muted);          margin: 0;
+}
+
+
+/* 2. FLEXBOX ROW AND STACK */
+.row {
+    display: flex;                align-items: center;
+    gap: 12px;                    flex-wrap: wrap;
+}
+
+.between {
+    justify-content: space-between;
+}
+
+.grow {
+    flex: 1;
+}
+
+.stack {
+    display: flex;                flex-direction: column;
+    gap: 12px;
+}
+
+.stack-lg {
+    display: flex;                flex-direction: column;
+    gap: 22px;
+}
+
+
+/* 3. GRID LAYOUT */
+.grid {
+    display: grid;                gap: 16px;
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+
+/* 4. SPLIT AND STICKY */
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 22px;                    align-items: start;
+}
+
+.sticky {
+    position: sticky;             top: 84px;
+}
+
+
+/* ==========================================
+   5. NAVIGATION BAR
+========================================== */
+
+.nav {
+    position: sticky;             top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+}
+
+.nav-in {
+    display: flex;                align-items: center;
+    gap: 18px;                    height: 66px;
+}
+
+
+/* 6. BRAND LOGO */
+.brand {
+    display: flex;                align-items: center;
+    gap: 10px;                    font-weight: 800;
+    font-size: 1.2rem;            color: var(--text);
+    letter-spacing: -.02em;
+}
+
+.brand:hover {
+    text-decoration: none;
+}
+
+.brand img {
+    width: 36px;                  height: 36px;
+}
+
+
+/* 7. NAVIGATION LINKS */
+.nav-links {
+    display: flex;                gap: 4px;
+    margin-left: 12px;
+}
+
+.nav-links a {
+    color: var(--muted);          font-weight: 600;
+    padding: 8px 12px;            border-radius: 999px;
+}
+
+.nav-links a:hover {
+    background: var(--surface-2);
+    text-decoration: none;        color: var(--text);
+}
+
+.nav-links a.active {
+    color: var(--primary);        background: var(--primary-50);
+}
+
+
+/* 8. RIGHT NAVIGATION */
+.nav-right {
+    margin-left: auto;            display: flex;
+    align-items: center;          gap: 10px;
+}
+
+
+/* 9. NAVIGATION TOGGLE BUTTON */
+.nav-toggle {
+    display: none;                margin-left: auto;
+    background: none;             border: 1px solid var(--line);
+    border-radius: 10px;          padding: 8px;
+    color: var(--text);
+}
+
+
+/* ==========================================
+   10. USER MENU
+========================================== */
+
+.user-menu {
+    position: relative;
+}
+
+.user-btn {
+    display: flex;                align-items: center;
+    gap: 8px;                     background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px 4px 4px;
+    font-weight: 600;
+}
+
+
+/* 11. USER AVATAR */
+.avatar {
+    width: 30px;                  height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #27b3ff);
+    color: #fff;                  display: grid;
+    place-items: center;          font-size: .8rem;
+    font-weight: 800;
+}
+
+
+/* 12. DROPDOWN MENU */
+.menu {
+    position: absolute;           right: 0;
+    top: calc(100% + 8px);        min-width: 220px;
+    background: var(--surface);   border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);    padding: 6px;
+    z-index: 60;
+}
+
+.menu a,
+.menu button {
+    display: flex;                align-items: center;
+    gap: 10px;                    width: 100%;
+    text-align: left;             padding: 10px 12px;
+    border: 0;                    background: none;
+    border-radius: 10px;          color: var(--text);
+    font-weight: 500;
+}
+
+.menu a:hover,
+.menu button:hover {
+    background: var(--surface-2);
+    text-decoration: none;
+}
+
+.menu .who {
+    padding: 8px 12px 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+}
+
+
+/* ==========================================
+   13. HERO SECTION
+========================================== */
+
+.hero {
+    position: relative;           color: #fff;
+    background: #0b2a6f url(/assets/images/hero.svg) center/cover no-repeat;
+    padding: 64px 0 110px;
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    max-width: 720px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .25);
+}
+
+.hero p {
+    font-size: 1.1rem;            max-width: 560px;
+    opacity: .92;
+}
+
+
+/* 14. HERO PILLS */
+.hero-pills {
+    display: flex;                gap: 10px;
+    flex-wrap: wrap;              margin-top: 14px;
+}
+
+.hero-pills span {
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .28);
+    padding: 6px 14px;            border-radius: 999px;
+    font-weight: 600;             font-size: .9rem;
+    backdrop-filter: blur(6px);
+}
+
+
+/* ==========================================
+   15. SEARCH CARD
+========================================== */
+
+.search-card {
+    margin-top: -64px;            position: relative;
+    z-index: 5;                   padding: 20px;
+}
+
+.search-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr 1fr .7fr auto;
+    gap: 12px;                    align-items: end;
+}
+
+
+/* 16. SWAP BUTTON */
+.swap-btn {
+    width: 42px;                  height: 42px;
+    border-radius: 50%;           border: 1px solid var(--line);
+    background: var(--surface);   color: var(--primary);
+    display: grid;                place-items: center;
+    margin-bottom: 2px;
+}
+
+.swap-btn:hover {
+    background: var(--primary-50);
+}
+
+
+/* ==========================================
+   17. SECTION STYLING
+========================================== */
+
+.section {
+    padding: 44px 0 6px;
+}
+
+.section h2 {
+    margin-bottom: 6px;
+}
+
+.section > .container > p {
+    color: var(--muted);          margin-bottom: 18px;
+}
+
+
+/* ==========================================
+   18. ROUTE CARDS
+========================================== */
+
+.route-card {
+    display: block;               position: relative;
+    overflow: hidden;             border-radius: var(--radius);
+    padding: 20px;                color: #fff;
+    min-height: 132px;            box-shadow: var(--shadow);
+    transition: transform .2s;
+}
+
+.route-card:hover {
+    transform: translateY(-3px);
+    text-decoration: none;
+}
+
+.route-card:nth-child(4n+1) {
+    background: linear-gradient(135deg, #1459f0, #27b3ff);
+}
+
+.route-card:nth-child(4n+2) {
+    background: linear-gradient(135deg, #7c3aed, #c084fc);
+}
+
+.route-card:nth-child(4n+3) {
+    background: linear-gradient(135deg, #0f766e, #34d399);
+}
+
+.route-card:nth-child(4n+4) {
+    background: linear-gradient(135deg, #c2410c, #fb923c);
+}
+
+
+/* 19. ROUTE CARD CONTENT */
+.route-card .codes {
+    font-size: 1.5rem;            font-weight: 800;
+    display: flex;                align-items: center;
+    gap: 10px;
+}
+
+.route-card .from {
+    margin-top: 18px;             font-size: .85rem;
+    opacity: .9;
+}
+
+.route-card .price {
+    font-size: 1.3rem;            font-weight: 800;
+}
+
+.route-card .plane-bg {
+    position: absolute;           right: -8px;
+    bottom: -14px;                opacity: .18;
+    font-size: 90px;
+}
+
+
+/* ==========================================
+   20. FEATURE CARDS
+========================================== */
+
+.feature {
+    padding: 22px;
+}
+
+.feature .ico {
+    width: 46px;                  height: 46px;
+    border-radius: 13px;          background: var(--primary-50);
+    color: var(--primary);        display: grid;
+    place-items: center;          margin-bottom: 12px;
+    font-size: 1.3rem;
+}
+
+
+/* ==========================================
+   21. OFFER SECTION
+========================================== */
+
+.offer-strip {
+    display: flex;                gap: 14px;
+    overflow-x: auto;             padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+}
+
+.offer-card {
+    min-width: 280px;             scroll-snap-align: start;
+    padding: 18px;                border-left: 5px solid var(--accent);
+}
+
+
+/* 22. COUPON CODE BOX */
+.code-box {
+    display: inline-flex;         align-items: center;
+    gap: 8px;                     border: 2px dashed var(--accent);
+    color: var(--accent);         font-weight: 800;
+    padding: 4px 10px;            border-radius: 8px;
+    background: var(--accent-50);
+    font-family: ui-monospace, Menlo, monospace;
+    letter-spacing: .06em;
+}
+
+
+/* ==========================================
+   23. FOOTER
+========================================== */
+
+.footer {
+    background: #0b1730;          color: #b8c6e6;
+    padding: 40px 0 22px;         margin-top: 56px;
+}
+
+.footer a {
+    color: #b8c6e6;
+}
+
+.footer h4 {
+    color: #fff;
+}
+
+.footer .cols {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 28px;
+}
+
+.footer ul {
+    list-style: none;             padding: 0;
+    margin: 0;                    display: grid;
+    gap: 8px;
+}
+
+.footer .legal {
+    border-top: 1px solid #1f3159;
+    margin-top: 26px;             padding-top: 16px;
+    font-size: .84rem;
+}
+
+
+/* ==========================================
+   24. ADMIN LAYOUT
+========================================== */
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 24px;                    align-items: start;
+}
+
+
+/* 25. ADMIN SIDEBAR */
+.admin-side {
+    position: sticky;             top: 84px;
+    padding: 10px;
+}
+
+.admin-side a {
+    display: flex;                align-items: center;
+    gap: 10px;                    padding: 10px 12px;
+    border-radius: 10px;          color: var(--text);
+    font-weight: 600;
+}
+
+.admin-side a:hover {
+    background: var(--surface-2);
+    text-decoration: none;
+}
+
+.admin-side a.active {
+    background: var(--primary-50);
+    color: var(--primary);
+}

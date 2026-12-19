@@ -1,0 +1,70 @@
+"""Airports and the route network (which city pairs have direct flights)."""
+import numpy as np
+import pandas as pd
+
+# code, name, city, state, latitude, longitude
+AIRPORTS = [
+    ("DEL", "Indira Gandhi International Airport", "Delhi", "Delhi", 28.5562, 77.1000),
+    ("BOM", "Chhatrapati Shivaji Maharaj International Airport", "Mumbai", "Maharashtra", 19.0896, 72.8656),
+    ("BLR", "Kempegowda International Airport", "Bengaluru", "Karnataka", 13.1986, 77.7066),
+    ("MAA", "Chennai International Airport", "Chennai", "Tamil Nadu", 12.9941, 80.1709),
+    ("CCU", "Netaji Subhas Chandra Bose International Airport", "Kolkata", "West Bengal", 22.6547, 88.4467),
+    ("HYD", "Rajiv Gandhi International Airport", "Hyderabad", "Telangana", 17.2403, 78.4294),
+    ("AMD", "Sardar Vallabhbhai Patel International Airport", "Ahmedabad", "Gujarat", 23.0772, 72.6347),
+    ("PNQ", "Pune Airport", "Pune", "Maharashtra", 18.5822, 73.9197),
+    ("GOI", "Goa International Airport", "Goa", "Goa", 15.3808, 73.8314),
+    ("COK", "Cochin International Airport", "Kochi", "Kerala", 10.1520, 76.4019),
+    ("JAI", "Jaipur International Airport", "Jaipur", "Rajasthan", 26.8242, 75.8122),
+    ("LKO", "Chaudhary Charan Singh International Airport", "Lucknow", "Uttar Pradesh", 26.7606, 80.8893),
+]
+
+METROS = ["DEL", "BOM", "BLR", "MAA", "CCU", "HYD"]  # every metro pair has direct flights
+
+# Smaller airports fly directly only to some metros, so some trips need a connection
+SECONDARY_LINKS = {
+    "AMD": ["DEL", "BOM", "BLR", "HYD", "MAA", "CCU"],
+    "PNQ": ["DEL", "BOM", "BLR", "HYD"],
+    "GOI": ["DEL", "BOM", "BLR", "HYD"],
+    "COK": ["DEL", "BOM", "BLR", "MAA", "HYD"],
+    "JAI": ["DEL", "BOM", "BLR"],
+    "LKO": ["DEL", "BOM", "BLR", "CCU"],
+}
+EXTRA_PAIRS = [("AMD", "PNQ"), ("AMD", "JAI"), ("GOI", "PNQ")]
+
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    """Great-circle distance in km (works on numbers or numpy arrays)."""
+    lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 6371.0 * 2 * np.arcsin(np.sqrt(a))
+
+
+def build_airports() -> pd.DataFrame:
+    df = pd.DataFrame(AIRPORTS, columns=["code", "name", "city", "state", "latitude", "longitude"])
+    df.insert(0, "id", range(1, len(df) + 1))
+    return df
+
+
+def build_routes(airports: pd.DataFrame) -> pd.DataFrame:
+    """One row per direction: AMD->DEL and DEL->AMD are separate routes."""
+    pairs = set()
+    for a in METROS:
+        for b in METROS:
+            if a != b:
+                pairs.add((a, b))
+    for sec, metros in SECONDARY_LINKS.items():
+        for m in metros:
+            pairs.update({(sec, m), (m, sec)})
+    for a, b in EXTRA_PAIRS:
+        pairs.update({(a, b), (b, a)})
+
+    by_code = airports.set_index("code")
+    rows = []
+    for o, d in sorted(pairs):
+        ao, ad = by_code.loc[o], by_code.loc[d]
+        km = float(haversine_km(ao.latitude, ao.longitude, ad.latitude, ad.longitude))
+        rows.append({
+            "origin_id": int(ao.id), "dest_id": int(ad.id), "origin_code": o, "dest_code": d,
+            "distance_km": round(km, 1), "tier": "metro" if o in METROS and d in METROS else "regional",
+        })
+    return pd.DataFrame(rows)

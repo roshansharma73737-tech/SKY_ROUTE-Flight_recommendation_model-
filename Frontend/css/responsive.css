@@ -1,0 +1,210 @@
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+/* TABLET RESPONSIVE - MAX WIDTH 1020px */
+@media (max-width: 1020px) {
+
+    /* FILTER TOGGLE */
+    #filters-toggle {
+        display: inline-flex;
+    }
+
+    /* MAIN LAYOUT */
+    .split,
+    .pay-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sticky {
+        position: static;
+    }
+
+    /* RESULTS AND FILTERS */
+    .results-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .filters-card {
+        display: none;
+    }
+
+    .filters-card.open {
+        display: block;
+    }
+
+    /* SEARCH GRID */
+    .search-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-grid .swap-btn {
+        display: none;
+    }
+
+    .search-grid .field:first-child,
+    .search-grid .btn {
+        grid-column: 1 / -1;
+    }
+
+    /* CONTENT GRIDS */
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* ADMIN LAYOUT */
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-side {
+        position: static;
+        display: flex;
+        overflow-x: auto;
+    }
+
+    /* FOOTER */
+    .footer .cols {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+
+/* =========================================================
+   MOBILE RESPONSIVE - MAX WIDTH 760px
+   ========================================================= */
+
+@media (max-width: 760px) {
+
+    /* NAVIGATION */
+    .nav-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 66px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        flex-direction: column;
+        padding: 10px 16px;
+        margin: 0;
+    }
+
+    .nav-links.open {
+        display: flex;
+    }
+
+    .nav-right .btn-label {
+        display: none;
+    }
+
+    .nav-right {
+        margin-left: auto;
+    }
+
+    .nav-toggle {
+        margin-left: 8px;
+    }
+
+    /* CONTAINER */
+    .container {
+        padding: 0 14px;
+    }
+
+    /* HERO SECTION */
+    .hero {
+        padding: 40px 0 96px;
+    }
+
+    /* CONTENT GRIDS */
+    .grid-2,
+    .grid-3,
+    .grid-4,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* ITINERARY CARD */
+    .it-card {
+        grid-template-columns: 1fr;
+    }
+
+    .it-side {
+        border-left: 0;
+        border-top: 1px dashed var(--line);
+        padding: 12px 0 0;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+    }
+
+    /* BOARDING PASS */
+    .bp {
+        grid-template-columns: 1fr;
+    }
+
+    .bp-stub {
+        border-left: 0;
+        border-top: 2px dashed var(--line);
+    }
+
+    .bp-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* BOOKING CARD */
+    .booking-card {
+        grid-template-columns: 1fr;
+    }
+
+    /* AUTHENTICATION */
+    .auth-wrap {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-art {
+        display: none;
+    }
+
+    /* CHAT PANEL */
+    .chat-panel {
+        right: 8px;
+        bottom: 80px;
+        height: 70vh;
+    }
+
+    /* FOOTER */
+    .footer .cols {
+        grid-template-columns: 1fr;
+    }
+
+    /* SEARCH GRID */
+    .search-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* HORIZONTAL BAR */
+    .hbar {
+        grid-template-columns: 80px 1fr 70px;
+    }
+
+    /* SEATS */
+    .seat {
+        width: 34px;
+        height: 34px;
+    }
+
+    /* MODAL ACTIONS */
+    .modal-actions {
+        flex-wrap: wrap;
+    }
+}

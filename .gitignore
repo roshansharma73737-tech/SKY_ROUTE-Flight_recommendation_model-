@@ -1,0 +1,108 @@
+
+# =====================================
+# 1. PYTHON VIRTUAL ENVIRONMENT
+# =====================================
+.venv/
+
+# =====================================
+# 2. BACKEND (NODE.JS)
+# =====================================
+Backend/node_modules/
+Backend/.env
+
+# Backend logs
+Backend/*.log
+
+# =====================================
+# 3. DATA GENERATION
+# =====================================
+Data_generation/__pycache__/
+Data_generation/*.pyc
+
+# =====================================
+# 4. DATABASE
+# =====================================
+# Ignore private database credentials
+Database/.env
+
+# Keep SQL schemas and source files
+# Review database backups before uploading
+
+# =====================================
+# 5. FRONTEND
+# =====================================
+Frontend/node_modules/
+Frontend/.env
+
+# =====================================
+# 6. RECOMMENDER SERVICE (PYTHON)
+# =====================================
+recommender_service/.env
+recommender_service/.venv/
+recommender_service/__pycache__/
+recommender_service/**/*.pyc
+
+# Keep .env.example
+!recommender_service/.env.example
+
+# =====================================
+# 7. ALL NESTED ENVIRONMENT FILES
+# =====================================
+.env
+.env.*
+!.env.example
+
+# =====================================
+# 8. ALL NODE MODULES
+# =====================================
+node_modules/
+
+# =====================================
+# 9. ALL PYTHON CACHE
+# =====================================
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =====================================
+# 10. CREDENTIALS AND PRIVATE KEYS
+# =====================================
+credentials.json
+service-account.json
+secrets.json
+*credentials*
+*secret*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# =====================================
+# 11. BUILD FILES
+# =====================================
+dist/
+build/
+coverage/
+
+# =====================================
+# 12. LOGS AND TEMPORARY FILES
+# =====================================
+*.log
+*.tmp
+*.bak
+*.backup
+
+
+# Log files
+*.log
+logs/
+
+# =====================================
+# 13. EDITORS AND SYSTEM FILES
+# =====================================
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
