@@ -1,0 +1,397 @@
+﻿Get-Clipboard | Set-Content -Path "DOCUMENTATION.txt" -Encoding UTF8
+
+
+================================================================================
+SKYROUTE - PROFESSIONAL SYSTEM ARCHITECTURE & TECHNICAL DOCUMENTATION
+================================================================================
+Version: 1.0.0
+Stack  : Node.js (Express 4) + Python (FastAPI) + PostgreSQL 16 + Scikit-Learn
+================================================================================
+
+
+TABLE OF CONTENTS
+-----------------
+1. System Architecture & Server Communication Model
+2. Detailed Recommendation Workflow (Express + FastAPI + ML)
+3. Complete End-to-End Worked Example (Search -> Advice -> Book -> Pay -> Ticket)
+4. Synthetic Data Generation Pipeline (data_gen/)
+5. Machine Learning Models & Training Pipeline (recommender-py/ml/)
+6. Booking, Region-Based Payments & Ticketing Lifecycle
+7. Background Schedulers & Concurrency Control
+8. Security Architecture & Production Safeguards
+
+
+================================================================================
+1. SYSTEM ARCHITECTURE & SERVER COMMUNICATION MODEL
+================================================================================
+
+SkyRoute uses a two-backend microservice pattern behind a single public API
+gateway. The browser never communicates directly with the Python FastAPI server.
+
+  +-------------------------------------------------------------------------+
+  |                         CLIENT (Browser / Frontend)                     |
+  |                      Plain HTML / CSS / JavaScript                      |
+  +-------------------------------------------------------------------------+
+                                       |
+                                       | HTTPS / REST API
+                                       | Header: Authorization: Bearer <JWT>
+                                       v
+  +-------------------------------------------------------------------------+
+  |                 MAIN BACKEND: Express.js (Port 3000)                    |
+  |                         Directory: backend-node/                        |
+  |                                                                         |
+  |  [Security & Middleware]                                                |
+  |   - Helmet, Compression, Morgan, Rate Limiters (rateLimit.js)           |
+  |   - Joi Input Validation (validate.js)                                  |
+  |   - JWT Verification (verifyJWT / optionalAuth) & RBAC (requireRole)    |
+  |                                                                         |
+  |  [Core Business Modules]                                                |
+  |   - Auth & Sessions (bcrypt, JWT, SHA-256 refresh token rotation)       |
+  |   - Booking Engine (10-min seat holds, paise math, taxes, offers)       |
+  |   - Payment Gateway (UPI, Card/Luhn, NetBanking, Wallet, HMAC sign)     |
+  |   - Ticketing (PNR generator, HMAC QR tokens, PDFKit e-tickets)         |
+  |   - Recommender Proxy Client (src/services/recommender.client.js)       |
+  +-------------------------------------------------------------------------+
+          |                                                 |
+          | SQL (express_user)                              | Internal REST API
+          | Schemas: app, flightdata                        | Headers:
+          |                                                 |  X-Internal-Key
+          |                                                 |  X-User-Id
+          |                                                 |  X-User-Role
+          v                                                 v
+  +------------------------+         +--------------------------------------+
+  |    PostgreSQL 16       |         |   AI / RECOMMENDER: FastAPI (:8000)  |
+  |    Database: skyroute  |<--------|   Directory: recommender-py/         |
+  |                        |  SQL    |                                      |
+  |  Schema: app           | (fast-  |  - Internal Key Guard (security.py)  |
+  |   - users, tokens      |  api_   |  - NetworkX Route Graph (Direct/1-st)|
+  |   - bookings, seats    |  user)  |  - ML Models (.joblib via Registry)  |
+  |   - payments, refunds  |         |     1. price_model (Fare Forecast)   |
+  |   - tickets, scans     |         |     2. delay_model (Delay Risk)      |
+  |   - offers, audit_logs |         |     3. ranker_model (Personalizer)   |
+  |                        |         |  - Multi-Criteria Ranker (0-100)     |
+  |  Schema: flightdata    |         |  - TF-IDF + SQL FAQ Assistant        |
+  |   - airports, airlines |         |  - APScheduler Live Price/Delay Sim  |
+  |   - flights, seats     |         +--------------------------------------+
+  |   - price_history      |
+  |   - flight_status      |
+  |   - user_searches      |
+  |   - chat_messages      |
+  +------------------------+
+
+Why This Split Exists:
+  1. Security Isolation: FastAPI has no user password tables, no JWT secrets,
+     and only sees the "flightdata" schema (search_path=flightdata).
+  2. Clean Responsibility: Express handles ACID transactions (bookings, money,
+     tickets), while Python handles graph search, Pandas/NumPy, and ML models.
+  3. Zero Direct Exposure: FastAPI listens on 127.0.0.1:8000 and rejects any
+     request without the shared INTERNAL_API_KEY (verified via hmac.compare_digest).
+
+
+================================================================================
+2. DETAILED RECOMMENDATION WORKFLOW (EXPRESS + FASTAPI + ML)
+================================================================================
+
+When a user searches for flights or clicks "Best / Cheapest / Fastest", the
+following sequence executes across both servers:
+
+  User           Express (:3000)           FastAPI (:8000)          PostgreSQL
+   |                   |                          |                     |
+   |--GET /api/flights/search?origin=AMD&destination=BOM&date=...------>|
+   |                   |-- 1. optionalAuth()      |                     |
+   |                   |      (extracts user.id)  |                     |
+   |                   |-- 2. validate(Joi)       |                     |
+   |                   |                          |                     |
+   |                   |--GET /flights/search---->|                     |
+   |                   |  (X-Internal-Key,        |                     |
+   |                   |   X-User-Id, X-User-Role)|                     |
+   |                   |                          |--3. verify_internal_key()
+   |                   |                          |--4. get_network()   |
+   |                   |                          |   (NetworkX DiGraph)|
+   |                   |                          |--5. SQL: active flights
+   |                   |                          |     & flight_status-->|
+   |                   |                          |<--matching rows-----|
+   |                   |                          |                     |
+   |                   |                          |--6. delay_predictor.predict()
+   |                   |                          |--7. Build 1-stop connections
+   |                   |                          |     (60-360m layover) |
+   |                   |                          |--8. personalizer.weights()
+   |                   |                          |     (ranker_model +   |
+   |                   |                          |      user_searches)   |
+   |                   |                          |--9. ranking_service.rank()
+   |                   |                          |     (Min-Max + Score) |
+   |                   |                          |--10. BackgroundTask:  |
+   |                   |                          |      log_search()---->|
+   |                   |<--JSON SearchResponse----|                     |
+   |<--JSON Response---|                          |                     |
+
+Step-by-Step Internal Breakdown:
+
+  Step 1-2 (Express Gateway):
+    - Route: GET /api/flights/search (src/routes/flight.routes.js)
+    - optionalAuth attaches req.user if a valid Bearer JWT is sent; otherwise
+      the user is treated as a guest.
+    - recommender.client.js sends an HTTP GET to RECOMMENDER_URL/flights/search
+      with a 10-second AbortController timeout.
+
+  Step 3-4 (FastAPI Routing Graph):
+    - routing_service.get_network(db) maintains a cached NetworkX DiGraph
+      (10-minute TTL) where nodes are airports and directed edges are active
+      routes weighted by Haversine distance (km).
+    - candidate_routes() runs nx.shortest_simple_paths() to find direct paths
+      (length 2) and 1-stop paths via intermediate hub airports (length 3).
+
+  Step 5-7 (Flight Assembly & Delay Prediction):
+    - _fetch_flights() queries flightdata.flights joined with airlines,
+      airports, and flight_status where available_seats >= passengers and
+      departure_time >= max(day_start, now + 60 mins).
+    - delay_predictor.predict() feeds [airline_id, origin_id, destination_id,
+      dep_hour, dep_dow, is_monsoon, distance_km] into delay_model.joblib to
+      attach delay_risk (0.0 to 1.0) to every leg.
+    - Connecting itineraries pair first legs with second legs where layover is
+      between 60 and 360 minutes. Combined delay risk is:
+        1 - (1 - risk_leg1) * (1 - risk_leg2)
+      Combined itineraries are marked "bookable": false with leg_flight_ids,
+      since Express books one flight at a time.
+
+  Step 8 (Personalization - "best" mode only):
+    - personalizer.weights() gathers two optional signals:
+        a) Context signal: ranker_model predicts preference probabilities
+           [best, cheapest, fastest, fewest_stops] from trip context
+           (days_ahead, passengers, travel_dow, distance_km).
+        b) History signal: queries user_searches for the user's explicit sort
+           choices in the last 90 days (requires >= 3 searches).
+    - If both exist, they are averaged 50/50. That profile is then blended
+      50/50 with neutral BASE_WEIGHTS["best"] so recommendations never become
+      extreme.
+
+  Step 9-10 (Multi-Criteria Scoring & Async Logging):
+    - ranking_service.rank() normalizes 4 metrics across all returned options
+      using Min-Max scaling: (value - min) / (max - min):
+        1. price_per_person
+        2. total_duration_minutes
+        3. hassle = stops + 0.5*min(1, layover/360) + 0.5*max(0, detour_ratio-1)
+        4. delay_risk
+    - Default "best" weights: price=0.35, duration=0.30, hassle=0.15, delay=0.20.
+    - Score formula: score = round(100 * (1 - weighted_penalty), 1).
+    - Attaches tags ("Cheapest", "Fastest", "Non-stop"), human-readable
+      reasons (up to 3), and marks rank 1 in "best" mode as recommended: true.
+    - If an explicit sort query parameter was chosen, FastAPI runs a
+      BackgroundTask to insert a row into flightdata.user_searches after sending
+      the response.
+
+
+================================================================================
+3. COMPLETE END-TO-END WORKED EXAMPLE
+================================================================================
+
+Scenario: A logged-in user (user_id = 42, country = IN) searches for 1 ticket
+from Ahmedabad (AMD) to Mumbai (BOM) departing 5 days from now, checks price
+advice, books the top recommended flight, pays via UPI, and receives a ticket.
+
+--- PART A: FLIGHT SEARCH & RECOMMENDATION ---
+
+1. Client Request to Express:
+   GET /api/flights/search?origin=AMD&destination=BOM&date=2026-12-24&passengers=1&sort=best
+   Authorization: Bearer <JWT>
+
+2. Express -> FastAPI Internal Call:
+   GET http://127.0.0.1:8000/flights/search?origin=AMD&destination=BOM&date=2026-12-24&passengers=1&sort=best
+   X-Internal-Key: <32+ char secret>
+   X-User-Id: 42
+   X-User-Role: user
+
+3. FastAPI Computation (Two Candidate Itineraries Found):
+   - Option A (Direct - IndiGo 6E-245):
+       Price = Rs 4,250 | Duration = 70m | Stops = 0 | Layover = 0m
+       Detour Ratio = 1.00 | Delay Risk (from delay_model) = 0.12 (LOW)
+   - Option B (1-Stop via Jaipur - SpiceJet SG-811 + SG-402):
+       Price = Rs 3,200 | Duration = 280m | Stops = 1 | Layover = 120m
+       Detour Ratio = 1.65 | Delay Risk = 0.38 (HIGH)
+
+4. Ranking Math (Mode = "best", neutral weights = 0.35, 0.30, 0.15, 0.20):
+   - Price Penalty    : Option A = (4250-3200)/1050 = 1.00 | Option B = 0.00
+   - Duration Penalty : Option A = 0.00                  | Option B = 1.00
+   - Hassle Score     : Option A = 0.00                  | Option B = 1 + 0.167 + 0.325 = 1.492
+     Scaled Hassle    : Option A = 0.00                  | Option B = 1.00
+   - Delay Penalty    : Option A = 0.00                  | Option B = 1.00
+
+   - Composite Penalty & Final Score:
+     Option A Penalty = (0.35*1.0) + (0.30*0.0) + (0.15*0.0) + (0.20*0.0) = 0.350
+     Option A Score   = 100 * (1 - 0.350) = 65.0  --> RANK 1 (recommended: true)
+
+     Option B Penalty = (0.35*0.0) + (0.30*1.0) + (0.15*1.0) + (0.20*1.0) = 0.650
+     Option B Score   = 100 * (1 - 0.650) = 35.0  --> RANK 2 (bookable: false)
+
+   - Option A returns tags: ["Fastest", "Non-stop"], reasons: ["Shortest travel time",
+     "Non-stop", "Lower chance of delay than most options"].
+
+--- PART B: FARE FORECAST & BUY/WAIT ADVICE ---
+
+5. Client Checks Fare Advice for Option A (flight_id = 1042):
+   GET /api/flights/1042/advice  -->  Express proxies to GET /prices/1042/advice
+
+6. FastAPI Price Predictor Math:
+   - days_now = 5.0, current_price = 4250
+   - price_model predicts multiplier at days_now (5d) = 1.472
+   - price_model predicts multiplier at +1d (4d left)  = 1.571
+   - price_model predicts multiplier at +3d (2d left)  = 1.795
+   - Expected price in 1 day  = 4250 * (1.571 / 1.472) = Rs 4,535 (+6.7%)
+   - Expected price in 3 days = 4250 * (1.795 / 1.472) = Rs 5,182 (+21.9%)
+   - Since max change (+21.9%) >= MOVE threshold (4.0%):
+     Output:
+       recommendation: "BUY_NOW"
+       expected_change_pct: 21.9
+       reasons: ["Fares for this flight are expected to rise about 22% within 3 days.",
+                 "Fares climb quickly in the last two weeks before departure."]
+
+--- PART C: SEAT SELECTION, BOOKING HOLD, PAYMENT & TICKET ---
+
+7. Seat Map (Express Direct Query):
+   GET /api/flights/1042/seats -> Express queries flightdata.seats directly.
+   User selects Seat 4A (window seat, extra_price = Rs 100).
+
+8. Create Booking (10-Minute Seat Hold):
+   POST /api/bookings  { flight_id: 1042, passengers: [{ full_name: "Asha Patel", age: 28, gender: "female", seat_id: 8821 }] }
+   - Express opens PostgreSQL transaction, locks flight 1042 and seat 8821.
+   - Base fare = 425000 + 10000 = 435000 paise (Rs 4,350.00).
+   - Adds regional tax (from app.payment_regions for country_code = 'IN').
+   - Creates PENDING booking with expires_at = now + 10 minutes, inserts seat_holds,
+     decrements available_seats.
+
+9. Create Payment Order & Pay via UPI:
+   POST /api/payments/create { booking_id: 501 } -> returns order_id: "order_a1b2c3..."
+   POST /api/payments/pay { order_id: "order_a1b2c3...", method: "upi", upi: { vpa: "asha@okicici" } }
+   - Validates VPA regex, masks UPI to "as***@okicici".
+   - Signs and verifies HMAC payment signature (order_id|payment_id|amount_paise).
+   - Inside transaction: marks payment PAID, confirms booking, generates unique
+     6-char PNR (e.g., "K7M4P9"), issues ticket with HMAC-signed QR token.
+   - Generates storage/qr/K7M4P9.png and storage/tickets/K7M4P9.pdf.
+   - User downloads PDF via GET /api/tickets/501/pdf.
+
+
+================================================================================
+4. SYNTHETIC DATA GENERATION PIPELINE (data_gen/)
+================================================================================
+
+Command: python -m data_gen.generate_all [--reset] [--days-past 150] [--days-future 45]
+
+1. generate_airports.py : 12 Indian airports (6 metros + 6 regional), route pairs,
+                          and Haversine distance_km.
+2. generate_airlines.py : 5 airlines (6E, AI, QP, SG, IX) with price_factor and
+                          delay_factor.
+3. generate_flights.py  : Daily flight slots across [-150, +45] days; base_price =
+                          (1500 + 3.1 * km) * airline.price_factor * noise.
+4. generate_price_history.py : 17 checkpoints per flight (60d to 0d) + live price.
+                          Multiplier = time_curve * weekday * rush * festival * noise.
+5. generate_delays.py   : Logistic probability from airline, airport congestion
+                          (DEL/BOM/BLR), evening hours (17-22), monsoon (Jun-Sep),
+                          and Friday/Sunday.
+6. generate_seats.py    : 20 rows x 6 seats (A-F) per upcoming flight; front rows
+                          (+400), exit rows (+250), window seats (+100).
+7. generate_user_searches.py : 500 synthetic users (4 personas: budget, business,
+                          family, flexible) x 30 searches = 15,000 rows.
+8. generate_all.py      : Uses PostgreSQL COPY for fast bulk load, updates serial
+                          sequences, and runs ANALYZE. --reset aborts if any
+                          bookings exist in the database.
+
+
+================================================================================
+5. MACHINE LEARNING MODELS & TRAINING PIPELINE (recommender-py/ml/)
+================================================================================
+
+Shared Feature Engineering (ml/features/feature_engineering.py):
+  Both training scripts and live API predictors import price_features(),
+  delay_features(), ranker_features(), and haversine_km() from this single file.
+
+Model 1: Fare Predictor (ml/training/train_price_model.py)
+  - Model      : HistGradientBoostingRegressor (max_iter=400, lr=0.08, leaves=31)
+  - Target (y) : price / base_price (fare multiplier)
+  - Features   : days_to_departure, dep_hour, dep_dow, is_festival, distance_km,
+                 airline_id, origin_id, destination_id
+  - Validation : GroupShuffleSplit(test_size=0.2) grouped by flight_id
+  - Metrics    : R2 = 0.96, MAPE ~ 4.5% (vs 9.3% for naive days-only average)
+  - Output     : ml/models/price_model.joblib + price_model.json
+
+Model 2: Delay Predictor (ml/training/train_delay_model.py)
+  - Model      : HistGradientBoostingClassifier (max_iter=300, lr=0.05, depth=6)
+  - Target (y) : 1 if delay_minutes >= 15 else 0 (ARRIVED flights only)
+  - Features   : airline_id, origin_id, destination_id, dep_hour, dep_dow,
+                 is_monsoon, distance_km
+  - Validation : Chronological 80/20 split (past predicts future)
+  - Metrics    : ROC-AUC = 0.58 (near true generating ceiling of 0.59), Brier score
+  - Output     : ml/models/delay_model.joblib + delay_model.json
+
+Model 3: Preference Ranker (ml/training/train_ranker.py)
+  - Model      : HistGradientBoostingClassifier (max_iter=150, lr=0.08, depth=4)
+  - Target (y) : sort_priority (best, cheapest, fastest, fewest_stops)
+  - Features   : days_ahead, passengers, travel_dow, distance_km
+  - Validation : Stratified 80/20 train_test_split
+  - Metrics    : Accuracy = 53% (vs 35% always-most-common baseline)
+  - Output     : ml/models/ranker_model.joblib + ranker_model.json
+
+
+================================================================================
+6. BOOKING, REGION-BASED PAYMENTS & TICKETING LIFECYCLE
+================================================================================
+
+- Passenger Rules (booking.service.js):
+    * At least 1 adult (age >= 12) required; infants (age < 2) <= adults.
+    * Infants pay 10% fare and do not occupy a separate seat.
+    * Booking closes 60 minutes before departure; user cancellation closes
+      120 minutes before departure (admins can override).
+- Payments (src/payments/):
+    * Methods & options are loaded dynamically per user's country_code from
+      app.payment_regions, app.payment_methods, and app.payment_method_options.
+    * Card validator checks 16-digit length, Luhn checksum, network prefix
+      (RuPay, Visa, Mastercard), 3-digit CVV, and expiry date. Only network
+      and last 4 digits are stored.
+    * Full refunds (refund.service.js) are processed immediately on cancellation
+      of CONFIRMED bookings, releasing seats back to flightdata.seats.
+- Tickets (ticket.service.js):
+    * QR token format: base64url(JSON { v, pnr, bid, iat }) + "." + HMAC-SHA256.
+    * Gate scan (POST /api/tickets/scan) atomically sets is_used = TRUE and
+      records every scan attempt in app.ticket_scans.
+
+
+================================================================================
+7. BACKGROUND SCHEDULERS & CONCURRENCY CONTROL
+================================================================================
+
+Both services run single-instance background jobs:
+
+  1. Express (ecosystem.config.js -> instances: 1):
+     - expireBookings.js (every 1 min): Expires PENDING bookings past expires_at,
+       releases held seats, and marks unpaid payment orders FAILED.
+     - cleanupTokens.js (every 1 hr): Purges old refresh_tokens and
+       password_resets.
+
+  2. FastAPI (--workers 1, APScheduler in app/tasks/scheduler.py):
+     - update_prices.py (every 5 min): Advisory lock 7101; updates 400 random
+       active flights using drift + seat scarcity (>75% full) + normal shock,
+       and inserts into price_history. Daily cron at 21:30 UTC purges records
+       older than 240 days.
+     - update_delays.py (every 5 min): Advisory lock 7102; transitions departed
+       and arrived flights, closes past flights, and simulates delays on flights
+       within 6 hours of departure using delay_predictor.
+
+
+================================================================================
+8. SECURITY ARCHITECTURE & PRODUCTION SAFEGUARDS
+================================================================================
+
+- Startup Refusal (Production Mode):
+    * Express (NODE_ENV=production) refuses to start if JWT_SECRET,
+      TICKET_SIGNING_SECRET, PAYMENT_SIGNING_SECRET, or INTERNAL_API_KEY are
+      under 32 chars, identical, or placeholders, or if DB password is weak.
+    * FastAPI (APP_ENV=production) refuses to start if INTERNAL_API_KEY is under
+      32 chars or FASTAPI_DB_PASSWORD is a default value, and disables /docs.
+- Account Protection:
+    * Bcrypt (12 rounds), constant-time dummy hash check on unknown emails,
+      5-attempt login lockout for 15 minutes, and refresh-token reuse detection
+      (reusing a revoked token revokes all active sessions for that user).
+- Database Safety:
+    * Parameterized queries everywhere, query timeouts (15s in Express, 10s in
+      FastAPI), and row-level FOR UPDATE locks on all seat/booking/payment
+      transitions.
+================================================================================
